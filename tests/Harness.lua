@@ -187,7 +187,9 @@ function Harness.Load(opts)
     end
     if opts.broken then rxp.guides = nil end
     -- Its targeting: the lists its Active Targets panel shows, the panel,
-    -- and the call after each rebuild of the lists.
+    -- and the call after each rebuild of the lists. The panels are window
+    -- widgets' frames since RestedXP 4.11.40; opts.oldPanels: the frames
+    -- under their older names.
     ctx.targetSets = 0
     ctx.rxpTargets = { talk = {}, mobs = {}, scan = {} }
     local panel = { shown = true }
@@ -196,7 +198,8 @@ function Harness.Load(opts)
     function panel:SetShown(on) self.shown = on end
     ctx.panel = panel
     rxp.targeting = {
-        activeTargetFrame = panel,
+        activeTargetFrame = opts.oldPanels and panel or nil,
+        activeTargetWindow = not opts.oldPanels and { frame = panel } or nil,
         GetCurrentTargets = function() return ctx.rxpTargets.talk, ctx.rxpTargets.mobs, ctx.rxpTargets.scan, {} end,
     }
     function rxp.targeting:UpdateMacro() end
@@ -214,7 +217,7 @@ function Harness.Load(opts)
     function itemPanel:Hide() self.shown = false end
     function itemPanel:SetShown(on) self.shown = on end
     ctx.itemPanel = itemPanel
-    rxp.activeItemFrame = itemPanel
+    if opts.oldPanels then rxp.activeItemFrame = itemPanel else rxp.activeItemWindow = { frame = itemPanel } end
     function rxp.UpdateItemFrame()
         itemPanel:SetShown(next(rxp.activeItems) ~= nil or next(rxp.activeSpells) ~= nil or next(rxp.activeMacros) ~= nil)
     end

@@ -328,11 +328,17 @@ function Reader.Targets(e)
 end
 
 -- Its Active Targets panel, and its own redraw of it (outside a fight).
+-- A panel's frame: since RestedXP 4.11.40 a window widget's (.frame),
+-- before it the frame itself under another name.
+local function PanelFrame(window, old)
+    local f = type(window) == "table" and window.frame or old
+    return type(f) == "table" and type(f.Hide) == "function" and f or nil
+end
+
 function Reader.TargetPanel()
     local rxp = RXP()
     local t = rxp and type(rxp.targeting) == "table" and rxp.targeting
-    local f = t and t.activeTargetFrame
-    return type(f) == "table" and type(f.Hide) == "function" and f or nil
+    return t and PanelFrame(t.activeTargetWindow, t.activeTargetFrame) or nil
 end
 
 function Reader.RedrawTargetPanel()
@@ -411,8 +417,7 @@ end
 -- call after each of its redraws: bags, spells and steps all end in one.
 function Reader.UsePanel()
     local rxp = RXP()
-    local f = rxp and rxp.activeItemFrame
-    return type(f) == "table" and type(f.Hide) == "function" and f or nil
+    return rxp and PanelFrame(rxp.activeItemWindow, rxp.activeItemFrame) or nil
 end
 
 function Reader.RedrawUsePanel()

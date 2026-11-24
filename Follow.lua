@@ -158,7 +158,7 @@ local events = CreateFrame("Frame")
 -- The guide's creatures under the GPS arrow while it follows, a Target
 -- button each; RestedXP's own Active Targets panel hidden with its arrow
 -- meanwhile (it shows the panel only outside a fight).
-local sentTargets, panelHooked = "", false
+local sentTargets, panelHooked = "", nil
 local function KeepPanelHidden(panel, shown)
     if shown ~= false and state.panelHidden and not InCombatLockdown() then panel:Hide() end
 end
@@ -176,11 +176,11 @@ function Follow.SyncTargets()
     end
     local panel = Reader.TargetPanel()
     local hide = #list > 0 and Follow.HidesArrow()
-    if not panel or hide == state.panelHidden then return end
+    if not panel or (hide == state.panelHidden and (not hide or panelHooked == panel)) then return end
     state.panelHidden = hide
     if hide then
-        if not panelHooked then
-            panelHooked = true
+        if panelHooked ~= panel then
+            panelHooked = panel
             hooksecurefunc(panel, "Show", KeepPanelHidden)
             hooksecurefunc(panel, "SetShown", KeepPanelHidden)
         end
@@ -193,7 +193,7 @@ end
 -- What the guide's steps say to use (an item, a spell, a macro) under the
 -- GPS arrow while it follows, a button each; RestedXP's own Active Items
 -- panel hidden with its arrow meanwhile.
-local sentUses, itemsHooked = "", false
+local sentUses, itemsHooked = "", nil
 local function KeepItemsHidden(panel, shown)
     if shown ~= false and state.itemsHidden and not InCombatLockdown() then panel:Hide() end
 end
@@ -213,11 +213,11 @@ function Follow.SyncUses()
     end
     local panel = Reader.UsePanel()
     local hide = #list > 0 and Follow.HidesArrow()
-    if not panel or hide == state.itemsHidden then return end
+    if not panel or (hide == state.itemsHidden and (not hide or itemsHooked == panel)) then return end
     state.itemsHidden = hide
     if hide then
-        if not itemsHooked then
-            itemsHooked = true
+        if itemsHooked ~= panel then
+            itemsHooked = panel
             hooksecurefunc(panel, "Show", KeepItemsHidden)
             hooksecurefunc(panel, "SetShown", KeepItemsHidden)
         end

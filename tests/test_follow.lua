@@ -476,6 +476,20 @@ function T.itsTargets_goUnderTheGPSArrow_itsPanelHidden()
     Eq(ctx.panel.shown, true, "and its panel is its own again")
 end
 
+-- RestedXP before 4.11.40 kept its panels' frames under other names: a
+-- client still on it hides them all the same (the new names found nothing
+-- and the panel stayed up beside the arrow's buttons, 2026-11-24).
+function T.itsPanels_underTheirOlderNames_hideToo()
+    local ctx = Harness.Load({ oldPanels = true })
+    ctx.Point(3)
+    ctx.Login()
+    ctx.SetTargets({ "Bareth Dawnstone" }, {})
+    ctx.Settle()
+    Eq(ctx.panel.shown, false, "its targets panel hidden")
+    ctx.rxp.targeting:UpdateTargetFrame()
+    Eq(ctx.panel.shown, false, "and kept so when it redraws")
+end
+
 function T.keepingItsArrow_keepsItsPanel_followingOff_noButtons()
     local ctx = Harness.Load()
     ctx.Point(3)
