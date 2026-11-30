@@ -149,45 +149,50 @@ end
 
 -- ==== settings, tile and registration ==========================================
 
+-- The page in sections: following, RestedXP's arrow, what sits under the
+-- GPS arrow, what the guide's steps add. The GPS's own settings for a
+-- guide's things stand here too: hidden, they were missed on this page.
 local function Settings(page, kit)
-    local below = kit.Title(page, L["EXT_NAME"], L["SETTINGS_HINT"])
-    local follow = kit.Checkbox(page, L["FOLLOW"], Follow.On, Follow.SetOn, L["FOLLOW_TT"])
-    follow:SetPoint("TOPLEFT", below, "BOTTOMLEFT", 0, -8)
-    local arrow = kit.Checkbox(page, L["HIDE_ARROW"], Follow.HidesArrow, Follow.SetHidesArrow, L["HIDE_ARROW_TT"])
-    arrow:SetPoint("TOPLEFT", follow, "BOTTOMLEFT", 0, -4)
-    local own = kit.Checkbox(page, L["OWN_ARROW"], Follow.OwnArrow, Follow.SetOwnArrow, L["OWN_ARROW_TT"])
-    own:SetPoint("TOPLEFT", arrow, "BOTTOMLEFT", 0, -4)
-    local last = own
-    -- The GPS's own setting, here too: hidden, it was missed on this page.
-    if API.HasAction("gps", "arrowBox") then
-        local box = kit.Checkbox(page, L["BOX"], function() return API.CallAction("gps", "arrowBox") ~= false end,
-            function(on) API.CallAction("gps", "arrowBox", on) end, L["BOX_TT"])
-        box:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -4)
-        last = box
+    local prev, first = kit.Title(page, L["EXT_NAME"], L["SETTINGS_HINT"]), true
+    local function Put(control, gap)
+        -- A row's label sits 8 in: its text lines up with the title's.
+        control:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", first and -8 or 0, gap or -4)
+        prev, first = control, false
+        return control
     end
-    -- The GPS's look for what a guide puts under its arrow, switched here.
-    for _, x in ipairs({ { action = "useIcons", label = "USE_ICONS" }, { action = "targetPairs", label = "TARGET_PAIRS" } }) do
-        if API.HasAction("gps", x.action) then
-            local row = kit.Checkbox(page, L[x.label], function() return API.CallAction("gps", x.action) ~= false end,
-                function(on) API.CallAction("gps", x.action, on) end, L[x.label .. "_TT"])
-            row:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -4)
-            last = row
-        end
+    local function Section(key)
+        if kit.Section then Put(kit.Section(page, L[key]), first and -4 or -10) end
     end
-    -- What the guide's steps lay over the GPS, each where the GPS takes it.
-    for _, x in ipairs({ { key = "deathSkip", action = "deathSkip", label = "DEATH_SKIP" },
-                         { key = "grindXP", action = "setStatus", label = "GRIND_XP" },
-                         { key = "circuits", action = "setCircuit", label = "CIRCUITS" },
-                         { key = "finish", action = "navigate", label = "FINISH" } }) do
-        if API.HasAction("gps", x.action) then
-            local row = kit.Checkbox(page, L[x.label], function() return Follow.Extra(x.key) end,
-                function(on) Follow.SetExtra(x.key, on) end, L[x.label .. "_TT"])
-            row:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -4)
-            last = row
-        end
+    local function GPSSwitch(action, label)
+        if not API.HasAction("gps", action) then return end
+        Put(kit.Checkbox(page, L[label], function() return API.CallAction("gps", action) ~= false end,
+            function(on) API.CallAction("gps", action, on) end, L[label .. "_TT"]))
     end
-    local ahead = kit.Stepper(page, L["AHEAD"], 0, Follow.AHEAD_MAX, 1, Follow.Ahead, Follow.SetAhead, L["AHEAD_TT"])
-    ahead:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -4)
+    local function Extra(key, action, label)
+        if not API.HasAction("gps", action) then return end
+        Put(kit.Checkbox(page, L[label], function() return Follow.Extra(key) end,
+            function(on) Follow.SetExtra(key, on) end, L[label .. "_TT"]))
+    end
+
+    -- In a section: its number and dropdown rows, then its switches.
+    Section("SEC_FOLLOW")
+    Put(kit.Stepper(page, L["AHEAD"], 0, Follow.AHEAD_MAX, 1, Follow.Ahead, Follow.SetAhead, L["AHEAD_TT"]), first and -8 or nil)
+    Put(kit.Checkbox(page, L["FOLLOW"], Follow.On, Follow.SetOn, L["FOLLOW_TT"]))
+    Extra("finish", "navigate", "FINISH")
+
+    Section("SEC_ARROW")
+    Put(kit.Checkbox(page, L["HIDE_ARROW"], Follow.HidesArrow, Follow.SetHidesArrow, L["HIDE_ARROW_TT"]))
+    Put(kit.Checkbox(page, L["OWN_ARROW"], Follow.OwnArrow, Follow.SetOwnArrow, L["OWN_ARROW_TT"]))
+
+    Section("SEC_BOX")
+    GPSSwitch("arrowBox", "BOX")
+    GPSSwitch("useIcons", "USE_ICONS")
+    GPSSwitch("targetPairs", "TARGET_PAIRS")
+
+    Section("SEC_STEPS")
+    Extra("deathSkip", "deathSkip", "DEATH_SKIP")
+    Extra("grindXP", "setStatus", "GRIND_XP")
+    Extra("circuits", "setCircuit", "CIRCUITS")
 end
 
 API.RegisterExtension({

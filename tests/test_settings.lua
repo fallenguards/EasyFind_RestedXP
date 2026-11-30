@@ -10,7 +10,7 @@ local LOCALES = { "enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR"
 -- The keys a switch's label reads, and the room its row has: about 28
 -- Latin letters (a cut showed at 28), a CJK or Hangul character two.
 local SWITCHES = { "FOLLOW", "HIDE_ARROW", "OWN_ARROW", "BOX", "USE_ICONS", "TARGET_PAIRS", "DEATH_SKIP", "GRIND_XP",
-                   "CIRCUITS" }
+                   "CIRCUITS", "FINISH" }
 local ROOM = 28
 
 -- The page built with a stand-in kit: its rows in order.
@@ -30,6 +30,9 @@ local function Page(ctx)
         return r
     end
     function kit.Stepper(_, label) return Row("stepper", label) end
+    if ctx.sections then
+        function kit.Section(_, title) return Row("section", title) end
+    end
     ctx.extension.settings({}, kit)
     return rows
 end
@@ -123,6 +126,47 @@ function T.everySwitchLabel_fitsItsRow()
             if label then
                 True(Width(label) <= ROOM, locale .. " " .. key .. " is " .. Width(label) .. " wide: " .. label)
             end
+        end
+    end
+end
+
+-- The page in sections where the window has headings (2026-11-30: "why
+-- not properly section things"); without them, the same rows in a column.
+function T.thePage_isInSections()
+    local ctx = Harness.Load()
+    ctx.sections = true
+    local order = {}
+    for _, r in ipairs(Page(ctx)) do
+        if r.kind == "section" then order[#order + 1] = r.label end
+    end
+    Eq(table.concat(order, ","), "Following,RestedXP's arrow,Under the GPS arrow,From the guide's steps")
+    local plain = Harness.Load()
+    local n, sectioned = 0, 0
+    for _, r in ipairs(Page(plain)) do
+        if r.kind == "check" or r.kind == "stepper" then n = n + 1 end
+    end
+    for _, r in ipairs(Page(ctx)) do
+        if r.kind == "check" or r.kind == "stepper" then sectioned = sectioned + 1 end
+    end
+    Eq(n, sectioned, "the same controls either way")
+    True(Find(Page(plain), "Stay on a step until done") ~= nil, "the hold's switch among them")
+end
+
+-- In a section, the rows of a kind stand together: its dropdowns and
+-- number rows first, then its switches (2026-11-30: "why are they not
+-- like all dropdowns by each other and radios by each other, for a given
+-- section").
+function T.inASection_theSwitchesComeAfterTheNumberRows()
+    local ctx = Harness.Load()
+    ctx.sections = true
+    local switched
+    for _, r in ipairs(Page(ctx)) do
+        if r.kind == "section" then
+            switched = nil
+        elseif r.kind == "check" then
+            switched = r.label
+        elseif r.kind == "stepper" then
+            Eq(switched, nil, tostring(r.label) .. " stands under a switch")
         end
     end
 end
