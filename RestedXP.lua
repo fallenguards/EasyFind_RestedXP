@@ -177,7 +177,8 @@ local function Settings(page, kit)
     -- What the guide's steps lay over the GPS, each where the GPS takes it.
     for _, x in ipairs({ { key = "deathSkip", action = "deathSkip", label = "DEATH_SKIP" },
                          { key = "grindXP", action = "setStatus", label = "GRIND_XP" },
-                         { key = "circuits", action = "setCircuit", label = "CIRCUITS" } }) do
+                         { key = "circuits", action = "setCircuit", label = "CIRCUITS" },
+                         { key = "finish", action = "navigate", label = "FINISH" } }) do
         if API.HasAction("gps", x.action) then
             local row = kit.Checkbox(page, L[x.label], function() return Follow.Extra(x.key) end,
                 function(on) Follow.SetExtra(x.key, on) end, L[x.label .. "_TT"])

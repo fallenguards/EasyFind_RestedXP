@@ -571,4 +571,80 @@ function T.aLockedPanel_isLeftAsItIs_inAFight()
     Eq(ctx.panel.shown, true, "no Hide on a panel the fight locked")
 end
 
+-- A step the guide leaves before it is done (#completewith): a patrolling
+-- quest starter by the road, its spot reached, its arrow already on the
+-- travel step after it (Forever, 2026-11-30: "telling me to travel to
+-- elevators when i havent even done the galak messenger quest yet"). The
+-- route stays at its spot with its words until it is done or ticked off.
+local function LeftOpenAtStepTwo(ctx)
+    local steps = ctx.guide.steps
+    steps[2].completewith = "Farm"
+    ctx.Point(3)
+    steps[2].active = true
+    ctx.Login()
+end
+
+function T.aStepLeftWithWorkOpen_holdsTheRoute()
+    local ctx = Harness.Load()
+    LeftOpenAtStepTwo(ctx)
+    local d = Last(ctx).dest[1]
+    Eq(d.name, "Verna Furlbrow", "the step left open, not the travel after it")
+    True(math.abs(d.x - 0.5992) < 1e-9, "at its own spot")
+    Eq(Last(ctx).dest[2].name, "Travel to Saldean's Farm", "then the guide's own waypoint")
+    Eq(Last(ctx).dest[3].name, "Gryan Stoutmantle", "and on from it")
+    Eq(#Last(ctx).dest, 3, "as many stops as before")
+end
+
+function T.onceItIsDone_orTickedOff_theGuidesWaypointLeads()
+    local ctx = Harness.Load()
+    LeftOpenAtStepTwo(ctx)
+    for _, e in ipairs(ctx.guide.steps[2].elements) do
+        if e.tag == "accept" then e.completed = true end
+    end
+    ctx.Message("RXPGuidesV2_UpdateActiveSteps")
+    ctx.Settle()
+    Eq(Last(ctx).dest[1].name, "Travel to Saldean's Farm", "its quest line done")
+    local ticked = Harness.Load()
+    LeftOpenAtStepTwo(ticked)
+    ticked.guide.steps[2].completed = true
+    ticked.Message("RXPGuidesV2_UpdateActiveSteps")
+    ticked.Settle()
+    Eq(Last(ticked).dest[1].name, "Travel to Saldean's Farm", "ticked off")
+end
+
+function T.switchedOff_theRouteGoesWhereTheGuideDoes()
+    local ctx = Harness.Load()
+    LeftOpenAtStepTwo(ctx)
+    ctx.ns.Follow.SetExtra("finish", false)
+    Eq(Last(ctx).dest[1].name, "Travel to Saldean's Farm", "at once")
+    ctx.ns.Follow.SetExtra("finish", true)
+    Eq(Last(ctx).dest[1].name, "Verna Furlbrow")
+end
+
+-- Only a step the guide gives up further on is held: one it keeps beside
+-- the next (#sticky) is the guide's own to come back to, and one with no
+-- quest line open (a travel step) has nothing to wait for.
+function T.aStepTheGuideKeeps_orOneWithNothingOpen_isNotHeld()
+    local kept = Harness.Load()
+    kept.Point(3)
+    kept.guide.steps[2].active = true
+    kept.Login()
+    Eq(Last(kept).dest[1].name, "Travel to Saldean's Farm", "no completewith on it")
+    local travel = Harness.Load()
+    travel.guide.steps[3].completewith = "next"
+    travel.Point(5)
+    travel.guide.steps[3].active = true
+    travel.Login()
+    Eq(Last(travel).dest.name, "Gryan Stoutmantle", "a travel step left behind (the last stop: one destination)")
+end
+
+-- Its creature stays under the arrow with it.
+function T.theStepHeld_namesItsCreature()
+    local ctx = Harness.Load()
+    LeftOpenAtStepTwo(ctx)
+    local e = ctx.ns.Follow.Lead()
+    Eq(e.step.index, 2)
+    Eq(ctx.ns.Reader.Targets(e)[1].name, "Verna Furlbrow")
+end
+
 return T

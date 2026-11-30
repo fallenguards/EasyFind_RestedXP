@@ -287,6 +287,34 @@ function Reader.Target()
     return yards and yards <= KEPT_YARDS and e or nil
 end
 
+-- The quest lines a step can still wait on.
+local WORK = { collect = true, complete = true, accept = true, turnin = true }
+local function WorkOpen(step)
+    for _, el in ipairs(Elements(step)) do
+        if WORK[el.tag] and not el.completed and not el.skip then return true end
+    end
+    return false
+end
+
+-- A step the guide left with work still open: one it gives up further on
+-- (#completewith), still up, its spot reached and its arrow already on a
+-- later step's (2026-11-30, a patrolling quest starter: "telling me to
+-- travel to elevators when i havent even done the galak messenger quest
+-- yet"). The earliest such step's first spot before e's step, or nil.
+function Reader.LeftOpen(e)
+    local g = Reader.Guide()
+    local upto = type(e) == "table" and type(e.step) == "table" and tonumber(e.step.index)
+    if not (g and upto) then return nil end
+    for _, step in ipairs(g.steps or NONE) do
+        local index = type(step) == "table" and tonumber(step.index)
+        if index and index >= upto then return nil end
+        if index and step.active and step.completewith and not step.completed and WorkOpen(step) then
+            local spot = Reader.FirstSpot(step)
+            if spot then return spot end
+        end
+    end
+end
+
 -- The step a waypoint speaks for: its own, unless that step is gone by
 -- and down, then the one the guide is on (its arrow can keep such a spot).
 local function WordsStep(e)

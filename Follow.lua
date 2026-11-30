@@ -100,6 +100,15 @@ local function SameList(a, b)
     return true
 end
 
+-- The waypoint the route leads to: the guide's arrow's, or first the spot
+-- of a step it left with work still open.
+local function Lead()
+    local e = Reader.Target()
+    if e and Follow.Extra("finish") then return Reader.LeftOpen(e) or e end
+    return e
+end
+Follow.Lead = Lead
+
 -- The GPS made to say what the guide says now: its route sent whenever it
 -- differs from the one sent last (force: even when it does not), and gone
 -- while the guide has no waypoint.
@@ -108,7 +117,7 @@ function Follow.Sync(force)
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
     force = force or state.force
     local char = Char()
-    local e = Reader.Target()
+    local e = Lead()
     if not e then
         if state.leading then
             state.leading, char.sent = false, nil
@@ -127,7 +136,15 @@ function Follow.Sync(force)
     end
     local list = { Reader.Dest(e) }
     if API.HasAction("gps", "navigateTrip") then
-        for _, spot in ipairs(Reader.Ahead(e, Follow.Ahead())) do list[#list + 1] = Reader.Dest(spot) end
+        -- After a step held open, the guide's own waypoint and on from it:
+        -- the steps between are done.
+        local from, n = e, Follow.Ahead()
+        local arrow = Reader.Target()
+        if arrow ~= e and n > 0 then
+            list[#list + 1] = Reader.Dest(arrow)
+            from, n = arrow, n - 1
+        end
+        for _, spot in ipairs(Reader.Ahead(from, n)) do list[#list + 1] = Reader.Dest(spot) end
     end
     -- The Hearthstone only where the guide says so: it plans around the
     -- stone's cooldown (2026-11-19: hearthed on "Travel back to Brill").
@@ -223,7 +240,7 @@ function Follow.SyncTargets()
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
     if AwaitingGuide() then return end
     local can = API.HasAction("gps", "setTargets")
-    local list = can and Follow.On() and Reader.Ready() and Reader.Targets(Reader.Target()) or {}
+    local list = can and Follow.On() and Reader.Ready() and Reader.Targets(Lead()) or {}
     local key = TargetsKey(list)
     if can and key ~= sentTargets then
         sentTargets = key
@@ -284,6 +301,7 @@ function Follow.Extra(key) return DB()[key] ~= false end
 
 function Follow.SetExtra(key, on)
     if on then DB()[key] = nil else DB()[key] = false end
+    Follow.Sync()
     Follow.SyncExtras()
 end
 
@@ -332,7 +350,7 @@ function Follow.SyncExtras()
         end
     end
     if API.HasAction("gps", "setCircuit") then
-        local list = leading and Follow.Extra("circuits") and Reader.Circuit(Reader.Target()) or nil
+        local list = leading and Follow.Extra("circuits") and Reader.Circuit(Lead()) or nil
         local key = list and CircuitKey(list) or ""
         if key ~= sent.circuit then
             sent.circuit = key
@@ -400,7 +418,7 @@ API.On("gps", "routeStarted", function(dest)
     state.leading, state.arrived, state.routed = mine, false, true
     if not mine then
         state.yielded = true
-        local e = Reader.Target()
+        local e = Lead()
         Char().heldAt = e and Reader.Key(e) or false
     end
     Fade(ArrowOut())
