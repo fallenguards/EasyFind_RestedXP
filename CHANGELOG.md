@@ -4,6 +4,14 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.1.2] - 2026-12-01
+
+### Fixed
+- Routes while following a guide now take any flight path your character knows when it is faster. Before, they flew only where the guide's step said to fly, so a guide written for a new character could send you walking or swimming past a flight you had
+- RestedXP's own Active Targets and Active Items panels are hidden again while their buttons are under the GPS arrow. RestedXP 4.11.40 renamed them, so both showed beside the arrow's buttons
+
+---
+
 ## [1.1.1] - 2026-11-23
 
 ### Changed
