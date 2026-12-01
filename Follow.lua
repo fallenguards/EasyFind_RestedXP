@@ -93,7 +93,7 @@ local function Plain(d)
 end
 
 local function SameList(a, b)
-    if type(b) ~= "table" or #a ~= #b or a.hearth ~= b.hearth or a.fly ~= b.fly then return false end
+    if type(b) ~= "table" or #a ~= #b or a.hearth ~= b.hearth then return false end
     for i = 1, #a do
         if not Same(a[i], b[i]) or a[i].direct ~= b[i].direct then return false end
     end
@@ -129,17 +129,20 @@ function Follow.Sync(force)
     if API.HasAction("gps", "navigateTrip") then
         for _, spot in ipairs(Reader.Ahead(e, Follow.Ahead())) do list[#list + 1] = Reader.Dest(spot) end
     end
-    -- The Hearthstone and flight paths only where the guide says so: it
-    -- plans around the stone's cooldown and walks between its flights
-    -- (2026-11-19: hearthed on "Travel back to Brill").
-    local hearth, fly = Reader.Hearth() or nil, Reader.Fly() or nil
-    local plain = { hearth = hearth, fly = fly }
+    -- The Hearthstone only where the guide says so: it plans around the
+    -- stone's cooldown (2026-11-19: hearthed on "Travel back to Brill").
+    -- Flight paths the character knows are always taken where faster: a
+    -- guide written for a new character walks where an alt has the flight
+    -- (2026-11-30: "i literally have the crossroads fp. what are you doing
+    -- telling me to walk????").
+    local hearth = Reader.Hearth() or nil
+    local plain = { hearth = hearth }
     for i = 1, #list do plain[i] = Plain(list[i]) end
     if not force and SameList(plain, char.sent) then return Fade(ArrowOut()) end
     -- Kept before the call: its route can start inside it.
     local before = char.sent
     char.sent = plain
-    local avoid = (not hearth or not fly) and { hearth = not hearth or nil, taxi = not fly or nil } or nil
+    local avoid = not hearth and { hearth = true } or nil
     local opts = { quiet = true, avoid = avoid }
     local ok
     if #list > 1 then

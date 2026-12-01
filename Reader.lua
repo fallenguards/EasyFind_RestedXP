@@ -212,7 +212,6 @@ local function IsDeathSkip(e) return e.tag == "deathskip" end
 local function IsGrind(e) return e.tag == "xp" and not e.textOnly and not e.reverseLogic and tonumber(e.level) ~= nil end
 local function Open(e) return not e.completed and not (e.step and e.step.completed) end
 local function IsHearth(e) return (e.tag == "hs" or e.tag == "hsbatching") and Open(e) end
-local function IsFly(e) return e.tag == "fly" and Open(e) end
 
 -- Whether a step the guide is on says to die and respawn (.deathskip):
 -- where its Spirit Healer stands, { mapID, x, y, name }, when the step
@@ -232,11 +231,6 @@ end
 -- Whether a step the guide is on says to hearth (.hs): only then may the
 -- GPS use the Hearthstone, whose cooldown the guide plans around.
 function Reader.Hearth() return OnSteps(IsHearth) ~= nil end
-
--- Whether a step the guide is on says to fly (.fly): only then may the GPS
--- take a flight path; between its flights the guide walks, for what it
--- has done on the way.
-function Reader.Fly() return OnSteps(IsFly) ~= nil end
 
 -- A grind goal of a step the guide is on (.xp, its conditions left out):
 -- the level, and the XP as the guide writes it (0 the level itself, 1 or
