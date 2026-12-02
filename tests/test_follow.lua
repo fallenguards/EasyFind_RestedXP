@@ -517,4 +517,58 @@ function T.inAFight_theTargetsWaitForItsEnd()
     Eq(ctx.panel.shown, false)
 end
 
+-- A reload in a fight still loads unlocked, but RestedXP's guide arrives
+-- only after the lockdown starts (/efd reloadfight, 2026-11-24): its own
+-- panel stood in for the arrow's buttons until the fight ended. The
+-- buttons the guide last gave go back up at login, its panel hidden.
+local function ReloadAfterTargets()
+    local first = Harness.Load()
+    first.Point(3)
+    first.Login()
+    first.SetTargets({ "Bareth Dawnstone" }, { "Scarlet Warrior" })
+    first.Settle()
+    local ctx = Harness.Load({ char = first.env.EasyFindRestedXPCharDB })
+    ctx.gps.dest = first.gps.dest
+    ctx.rxp.currentGuide = nil   -- not loaded yet at login
+    return ctx
+end
+
+function T.aReloadInAFight_putsTheLastTargetsBackAtLogin()
+    local ctx = ReloadAfterTargets()
+    ctx.Login()
+    ctx.combat = true   -- the lockdown, right after the load
+    Eq(#ctx.targets, 2, "the buttons back before the lockdown")
+    Eq(ctx.targets[1].name, "Bareth Dawnstone")
+    Eq(ctx.targets[2].kind, "kill")
+    Eq(ctx.panel.shown, false, "its panel hidden")
+    ctx.rxp.targeting:UpdateTargetFrame()
+    Eq(ctx.panel.shown, false, "and kept hidden in the fight: nothing of it locked")
+    -- The guide arrives in the fight; its own list once the fight ends.
+    ctx.rxp.currentGuide = ctx.guide
+    ctx.Point(3)
+    ctx.SetTargets({}, { "Scarlet Warrior" })
+    ctx.Settle()
+    Eq(#ctx.targets, 2, "nothing changes in the fight")
+    ctx.combat = false
+    ctx.Fire("PLAYER_REGEN_ENABLED")
+    Eq(#ctx.targets, 1, "the guide's own after it")
+    Eq(ctx.targets[1].name, "Scarlet Warrior")
+end
+
+function T.aReloadOnTheGuidesRoute_only()
+    local ctx = ReloadAfterTargets()
+    ctx.gps.dest = { name = "Somewhere of mine", mapID = 1429, x = 0.1, y = 0.1 }
+    ctx.Login()
+    Eq(ctx.targets, nil, "the player's own route: nothing put back")
+end
+
+function T.aLockedPanel_isLeftAsItIs_inAFight()
+    local ctx = ReloadAfterTargets()
+    ctx.Login()
+    ctx.combat, ctx.panel.protected = true, true
+    ctx.panel.shown = true
+    ctx.rxp.targeting:UpdateTargetFrame()
+    Eq(ctx.panel.shown, true, "no Hide on a panel the fight locked")
+end
+
 return T

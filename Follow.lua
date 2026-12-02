@@ -41,7 +41,7 @@ Follow.AHEAD_MAX = AHEAD_MAX
 -- force: send the guide's route even when it is the one sent last.
 -- routed: the GPS has a route up, the guide's or the player's own.
 local state = { leading = false, yielded = false, routed = false, faded = false, pending = false, panelHidden = false,
-                itemsHidden = false, force = false }
+                itemsHidden = false, force = false, replayed = false }
 Follow._state = state
 
 local function Same(a, b)
@@ -155,75 +155,125 @@ end
 
 local events = CreateFrame("Frame")
 
--- The guide's creatures under the GPS arrow while it follows, a Target
--- button each; RestedXP's own Active Targets panel hidden with its arrow
--- meanwhile (it shows the panel only outside a fight).
-local sentTargets, panelHooked = "", nil
-local function KeepPanelHidden(panel, shown)
-    if shown ~= false and state.panelHidden and not InCombatLockdown() then panel:Hide() end
+-- RestedXP's own Active Targets and Active Items panels, hidden while the
+-- GPS arrow carries their buttons (RestedXP shows them only outside a
+-- fight), and kept hidden as RestedXP shows them again; a panel a fight
+-- has locked stays as it is.
+local PANELS = {
+    targets = { flag = "panelHidden", find = function() return Reader.TargetPanel() end,
+                redraw = function() Reader.RedrawTargetPanel() end },
+    items = { flag = "itemsHidden", find = function() return Reader.UsePanel() end,
+              redraw = function() Reader.RedrawUsePanel() end },
+}
+
+local function Hideable(panel)
+    return not (InCombatLockdown() and panel:IsProtected())
 end
 
-function Follow.SyncTargets()
-    if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
-    local can = API.HasAction("gps", "setTargets")
-    local list = can and Follow.On() and Reader.Ready() and Reader.Targets(Reader.Target()) or {}
+local function KeepHidden(which)
+    local flag = PANELS[which].flag
+    return function(panel, shown)
+        if shown ~= false and state[flag] and Hideable(panel) then panel:Hide() end
+    end
+end
+
+local function HidePanel(which, hide)
+    local p = PANELS[which]
+    local panel = p.find()
+    if not panel or (hide == state[p.flag] and (not hide or p.hooked == panel)) then return end
+    state[p.flag] = hide
+    if hide then
+        if p.hooked ~= panel then
+            p.hooked = panel
+            hooksecurefunc(panel, "Show", KeepHidden(which))
+            hooksecurefunc(panel, "SetShown", KeepHidden(which))
+        end
+        if Hideable(panel) then panel:Hide() end
+    else
+        p.redraw()
+    end
+end
+
+local function TargetsKey(list)
     local parts = {}
     for i, t in ipairs(list) do parts[i] = t.kind .. ":" .. t.name end
-    local key = table.concat(parts, "\n")
-    if can and key ~= sentTargets then
-        sentTargets = key
-        API.CallAction("gps", "setTargets", list)
-    end
-    local panel = Reader.TargetPanel()
-    local hide = #list > 0 and Follow.HidesArrow()
-    if not panel or (hide == state.panelHidden and (not hide or panelHooked == panel)) then return end
-    state.panelHidden = hide
-    if hide then
-        if panelHooked ~= panel then
-            panelHooked = panel
-            hooksecurefunc(panel, "Show", KeepPanelHidden)
-            hooksecurefunc(panel, "SetShown", KeepPanelHidden)
-        end
-        panel:Hide()
-    else
-        Reader.RedrawTargetPanel()
-    end
+    return table.concat(parts, "\n")
 end
 
--- What the guide's steps say to use (an item, a spell, a macro) under the
--- GPS arrow while it follows, a button each; RestedXP's own Active Items
--- panel hidden with its arrow meanwhile.
-local sentUses, itemsHooked = "", nil
-local function KeepItemsHidden(panel, shown)
-    if shown ~= false and state.itemsHidden and not InCombatLockdown() then panel:Hide() end
-end
-
-function Follow.SyncUses()
-    if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
-    local can = API.HasAction("gps", "setUses")
-    local list = can and Follow.On() and Reader.Ready() and Reader.Uses() or {}
+local function UsesKey(list)
     local parts = {}
     for i, u in ipairs(list) do
         parts[i] = u.kind .. ":" .. tostring(u.id) .. ":" .. tostring(u.name) .. ":" .. (u.macro or "")
     end
-    local key = table.concat(parts, "\n")
+    return table.concat(parts, "\n")
+end
+
+-- Lists put back at login stand until the guide is there to say otherwise.
+local function AwaitingGuide()
+    if not state.replayed then return false end
+    if not Reader.Guide() then return true end
+    state.replayed = false
+    return false
+end
+
+-- The guide's creatures under the GPS arrow while it follows, a Target
+-- button each, kept per character for a reload (Follow.Replay).
+local sentTargets = ""
+function Follow.SyncTargets()
+    if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
+    if AwaitingGuide() then return end
+    local can = API.HasAction("gps", "setTargets")
+    local list = can and Follow.On() and Reader.Ready() and Reader.Targets(Reader.Target()) or {}
+    local key = TargetsKey(list)
+    if can and key ~= sentTargets then
+        sentTargets = key
+        API.CallAction("gps", "setTargets", list)
+        local kept = {}
+        for i, t in ipairs(list) do kept[i] = { kind = t.kind, name = t.name } end
+        Char().targets = kept
+    end
+    HidePanel("targets", #list > 0 and Follow.HidesArrow())
+end
+
+-- What the guide's steps say to use (an item, a spell, a macro) under the
+-- GPS arrow while it follows, a button each, kept as the targets are.
+local sentUses = ""
+function Follow.SyncUses()
+    if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
+    if AwaitingGuide() then return end
+    local can = API.HasAction("gps", "setUses")
+    local list = can and Follow.On() and Reader.Ready() and Reader.Uses() or {}
+    local key = UsesKey(list)
     if can and key ~= sentUses then
         sentUses = key
         API.CallAction("gps", "setUses", list)
-    end
-    local panel = Reader.UsePanel()
-    local hide = #list > 0 and Follow.HidesArrow()
-    if not panel or (hide == state.itemsHidden and (not hide or itemsHooked == panel)) then return end
-    state.itemsHidden = hide
-    if hide then
-        if itemsHooked ~= panel then
-            itemsHooked = panel
-            hooksecurefunc(panel, "Show", KeepItemsHidden)
-            hooksecurefunc(panel, "SetShown", KeepItemsHidden)
+        local kept = {}
+        for i, u in ipairs(list) do
+            kept[i] = { kind = u.kind, id = u.id, name = u.name, icon = u.icon, macro = u.macro }
         end
-        panel:Hide()
-    else
-        Reader.RedrawUsePanel()
+        Char().uses = kept
+    end
+    HidePanel("items", #list > 0 and Follow.HidesArrow())
+end
+
+-- A reload in a fight still loads unlocked, but RestedXP's guide arrives
+-- only once the lockdown has started, and the arrow's buttons are secure
+-- (/efd reloadfight, 2026-11-24): at login the buttons the guide last gave
+-- go back up at once; the guide's own replace them when the fight ends.
+function Follow.Replay()
+    if not Follow.On() then return end
+    state.replayed = true
+    local char = Char()
+    local targets, uses = char.targets, char.uses
+    if type(targets) == "table" and #targets > 0 and API.HasAction("gps", "setTargets") then
+        sentTargets = TargetsKey(targets)
+        API.CallAction("gps", "setTargets", targets)
+        HidePanel("targets", Follow.HidesArrow())
+    end
+    if type(uses) == "table" and #uses > 0 and API.HasAction("gps", "setUses") then
+        sentUses = UsesKey(uses)
+        API.CallAction("gps", "setUses", uses)
+        HidePanel("items", Follow.HidesArrow())
     end
 end
 
@@ -428,6 +478,7 @@ events:SetScript("OnEvent", function(self, event)
             if state.leading then state.force = true end
         end
         state.routed = dest ~= nil
+        if state.leading then Follow.Replay() end
         Fade(ArrowOut())
     elseif not (state.leading or state.yielded) then
         -- Back from the dead: the corpse run ended the guide's route.

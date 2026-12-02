@@ -80,7 +80,8 @@ end
 
 -- opts.rxp = false: RestedXP not loaded; opts.broken = true: a version whose
 -- addon object reads otherwise; opts.gps = false: no GPS; opts.trip = false:
--- a GPS without navigateTrip; opts.minor: EasyFind's API MINOR.
+-- a GPS without navigateTrip; opts.minor: EasyFind's API MINOR; opts.char:
+-- the character's saved table from a session before (a reload).
 function Harness.Load(opts)
     opts = opts or {}
     local ctx = { printed = {}, frames = {}, timers = {}, navigated = {}, providers = {}, decorators = {},
@@ -192,7 +193,8 @@ function Harness.Load(opts)
     -- under their older names.
     ctx.targetSets = 0
     ctx.rxpTargets = { talk = {}, mobs = {}, scan = {} }
-    local panel = { shown = true }
+    local panel = { shown = true, protected = false }
+    function panel:IsProtected() return self.protected end
     function panel:Show() self.shown = true end
     function panel:Hide() self.shown = false end
     function panel:SetShown(on) self.shown = on end
@@ -212,7 +214,8 @@ function Harness.Load(opts)
     -- Its Active Items: what its steps say to use, the panel, and its
     -- redraw, which every change of them ends in.
     rxp.activeItems, rxp.activeSpells, rxp.activeMacros = {}, {}, {}
-    local itemPanel = { shown = false }
+    local itemPanel = { shown = false, protected = false }
+    function itemPanel:IsProtected() return self.protected end
     function itemPanel:Show() self.shown = true end
     function itemPanel:Hide() self.shown = false end
     function itemPanel:SetShown(on) self.shown = on end
@@ -305,6 +308,7 @@ function Harness.Load(opts)
         print = function(...) ctx.printed[#ctx.printed + 1] = table.concat({ ... }, " ") end,
     }, { __index = _G })
     env._G = env
+    env.EasyFindRestedXPCharDB = opts.char
     env.C_Item = {
         GetItemCount = function(id) return ctx.bags[id] or 0 end,
         IsEquippedItem = function() return false end,
