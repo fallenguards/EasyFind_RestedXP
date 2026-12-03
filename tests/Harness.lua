@@ -316,6 +316,16 @@ function Harness.Load(opts)
         GetItemIconByID = function(id) return 100000 + id end,
     }
     env.C_SpellBook = { IsSpellKnown = function(id) return ctx.spells[id] == true end }
+    -- Maps under continents (ctx.mapParents: map -> continent) and the
+    -- game's flight points per continent (ctx.taxi: continent -> nodes).
+    ctx.mapParents, ctx.taxi = {}, {}
+    env.C_Map.GetMapInfo = function(map)
+        local parent = ctx.mapParents[map]
+        return { mapID = map, mapType = parent and 3 or 2, parentMapID = parent or 0 }
+    end
+    env.C_Map.GetBestMapForUnit = function() return ctx.player and ctx.player.map end
+    env.C_TaxiMap = { GetTaxiNodesForMap = function(map) return ctx.taxi[map] end }
+    env.UnitFactionGroup = function() return ctx.faction or "Horde" end
     env.C_Spell = { GetSpellInfo = function(id) return { name = "Spell " .. id, iconID = 200000 + id } end }
     ctx.env = env
     local _, files = Harness.Toc()

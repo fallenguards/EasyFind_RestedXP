@@ -16,7 +16,7 @@ globals = { "EasyFindRestedXPDB", "EasyFindRestedXPCharDB" }
 read_globals = {
     "EasyFind", "RXP", "RXPG_ARROW", "RXPCData", "LibStub",
     "C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "CreateVector2D", "IsAddOnLoaded", "GetLocale", "CreateFrame",
-    "InCombatLockdown", "UnitIsDeadOrGhost", "hooksecurefunc",
+    "InCombatLockdown", "UnitIsDeadOrGhost", "hooksecurefunc", "C_TaxiMap", "UnitFactionGroup",
     "UnitXP", "UnitXPMax", "UnitLevel", "BreakUpLargeNumbers", "issecretvalue",
     "C_Item", "C_Spell", "C_SpellBook", "GetItemCount", "GetSpellInfo", "IsEquippedItem", "IsPlayerSpell", "IsSpellKnown",
     "PlayerHasToy",

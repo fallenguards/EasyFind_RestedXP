@@ -144,7 +144,11 @@ function Follow.Sync(force)
             list[#list + 1] = Reader.Dest(arrow)
             from, n = arrow, n - 1
         end
-        for _, spot in ipairs(Reader.Ahead(from, n)) do list[#list + 1] = Reader.Dest(spot) end
+        -- Steps leading to one place (two masters' flights there) are one stop.
+        for _, spot in ipairs(Reader.Ahead(from, n)) do
+            local dest = Reader.Dest(spot)
+            if not Same(dest, list[#list]) then list[#list + 1] = dest end
+        end
     end
     -- The Hearthstone only where the guide says so: it plans around the
     -- stone's cooldown (2026-11-19: hearthed on "Travel back to Brill").

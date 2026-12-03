@@ -545,10 +545,63 @@ local function Glides(step)
     return false
 end
 
+-- The continent a map is on (the game's flight maps are per continent).
+local CONTINENT = 2   -- Enum.UIMapType.Continent
+local function Continent(mapID)
+    local info = mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    while info and (info.mapType or 0) > CONTINENT and (info.parentMapID or 0) ~= 0 do
+        info = C_Map.GetMapInfo(info.parentMapID)
+    end
+    return info and info.mapType == CONTINENT and info.mapID or nil
+end
+
+-- The flight point a name finds on these continents, the player's side or
+-- a neutral one: { mapID, x, y } in map fractions.
+local FACTION = { Horde = 1, Alliance = 2 }   -- Enum.FlightPathFaction
+local function FlightPoint(location, maps)
+    if not (C_TaxiMap and C_TaxiMap.GetTaxiNodesForMap) then return nil end
+    local side = FACTION[UnitFactionGroup and UnitFactionGroup("player") or ""]
+    for _, map in ipairs(maps) do
+        for _, node in ipairs(C_TaxiMap.GetTaxiNodesForMap(map) or NONE) do
+            local name = type(node.name) == "string" and node.name:upper()
+            local theirs = (node.faction or 0) ~= 0 and side and node.faction ~= side
+            if name and not theirs and node.position and name:find(location, 1, true) then
+                local x, y = node.position:GetXY()
+                return { mapID = map, x = x, y = y }
+            end
+        end
+    end
+end
+
+-- A step whose open work is a flight (".fly Thunder Bluff") leads to the
+-- flight point it lands at: the master it names is one way there, not the goal.
+function Reader.FlightGoal(step)
+    for _, el in ipairs(Elements(step)) do
+        if el.tag == "fly" and type(el.location) == "string" and not el.completed then
+            local spot = Reader.FirstSpot(step)
+            local here = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+            local maps = {}
+            for _, m in ipairs({ Continent(spot and spot.zone) or false, Continent(here) or false }) do
+                if m and m ~= maps[1] then maps[#maps + 1] = m end
+            end
+            local goal = FlightPoint(el.location, maps)
+            if goal then
+                goal.text = Reader.Clean(el.text)
+                return goal
+            end
+        end
+    end
+end
+
 -- A spot as the GPS takes it: the step's creature, its words, its quest
--- mark, from the step it speaks for.
+-- mark, from the step it speaks for; a flight step, the place it flies to.
 function Reader.Dest(e)
     local step = WordsStep(e)
+    local fly = Reader.FlightGoal(step)
+    if fly then
+        return { name = fly.text or "", mapID = fly.mapID, x = fly.x, y = fly.y, step = fly.text,
+                 quietArrival = true, hold = true }
+    end
     local npc = Reader.TargetName(step)
     local mark, quest
     for id, kind in pairs(Reader.Quests(step)) do

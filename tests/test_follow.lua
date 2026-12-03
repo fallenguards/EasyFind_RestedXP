@@ -647,4 +647,47 @@ function T.theStepHeld_namesItsCreature()
     Eq(ctx.ns.Reader.Targets(e)[1].name, "Verna Furlbrow")
 end
 
+
+-- Hearthed to Ratchet to fly on to Thunder Bluff (Forever, 2026-12-03):
+-- the guide's two flight steps named Gadgetzan's master and Camp Taurajo's,
+-- and the GPS flew to each in turn. A flight step leads where it flies.
+local function Vec(x, y) return { GetXY = function() return x, y end } end
+function T.flightSteps_leadWhereTheyFly_asOneStop()
+    local ctx = Harness.Load()
+    local KALIMDOR, TANARIS, BARRENS = 1414, 1446, 1413
+    ctx.mapParents[TANARIS], ctx.mapParents[BARRENS] = KALIMDOR, KALIMDOR
+    ctx.taxi[KALIMDOR] = {
+        { name = "Thunder Bluff, Mulgore", faction = 2, position = Vec(0.9, 0.9) },
+        { name = "Gadgetzan, Tanaris", faction = 1, position = Vec(0.52, 0.72) },
+        { name = "Thunder Bluff, Mulgore", faction = 1, position = Vec(0.46, 0.55) },
+    }
+    local steps = ctx.guide.steps
+    steps[1].elements = {
+        { tag = "goto", zone = TANARIS, x = 51.6, y = 25.4, text = "Talk to |cRXP_FRIENDLY_Bulkrek|r" },
+        { tag = "fly", location = "THUNDER BLUFF", text = "Fly to Thunder Bluff" },
+        { tag = "target", targets = { "Bulkrek Ragefist" }, textOnly = true },
+    }
+    steps[2].elements = {
+        { tag = "goto", zone = BARRENS, x = 44.5, y = 59.1, text = "Talk to |cRXP_FRIENDLY_Omusa|r" },
+        { tag = "fly", location = "THUNDER BLUFF", text = "Fly to Thunder Bluff" },
+        { tag = "target", targets = { "Omusa Thunderhorn" }, textOnly = true },
+    }
+    for i = 1, 2 do
+        for _, e in ipairs(steps[i].elements) do e.step = steps[i] end
+    end
+    ctx.Point(1)
+    ctx.Login()
+    local dest = Last(ctx).dest
+    Eq(dest[1].mapID, KALIMDOR, "Thunder Bluff's flight point")
+    Eq(dest[1].x, 0.46, "the player's side's, not the other's")
+    Eq(dest[1].name, "Fly to Thunder Bluff")
+    Eq(dest[1].npcName, nil, "no master named to talk to")
+    True(dest[2] and dest[2].name ~= "Fly to Thunder Bluff", "the second flight there is no stop of its own")
+    steps[1].elements[2].completed = true
+    steps[2].elements[2].completed = true
+    ctx.Message("RXPGuidesV2_GuideStepsChanged")
+    ctx.Settle()
+    Eq(Last(ctx).dest[1].x, 0.516, "flown: the step's own spot again")
+end
+
 return T
