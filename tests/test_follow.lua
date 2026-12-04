@@ -305,6 +305,35 @@ function T.goToStep_theStepItIsOn_leadsAgain()
     Eq(Last(ctx).dest[1].name, "Verna Furlbrow", "another step: led there")
 end
 
+-- The guide's step on another continent (Forever, 2026-12-04: in Undercity,
+-- the step in Thousand Needles): RestedXP shows no arrow for it, and the
+-- GPS was sent nothing, Go to step neither. Its spot is led to across the
+-- sea; on this continent a hidden arrow leads nowhere, as before.
+function T.aStepOnAnotherContinent_isLedTo_byGoToStepToo()
+    local ctx = Harness.Load()
+    ctx.player = { map = 18, x = 0.60, y = 0.60 }
+    ctx.continent = { [1436] = 1 }
+    ctx.Point(2)
+    ctx.arrow:Hide()
+    ctx.Login()
+    Eq(#ctx.navigated, 1, "led at login")
+    local d = Last(ctx).dest
+    True(math.abs((d[1] or d).x - 0.5992) < 1e-9, "to its step's spot")
+    ctx.PlayerRoute("Booty Bay")
+    ctx.ClearRoute()
+    ctx.GoToStep(5)
+    ctx.arrow:Hide()
+    ctx.Settle()
+    d = Last(ctx).dest
+    True(math.abs((d[1] or d).x - 0.5632) < 1e-9, "Go to step: that step's spot")
+    local here = Harness.Load()
+    here.player = { map = 1436, x = 0.30, y = 0.80 }
+    here.Point(2)
+    here.arrow:Hide()
+    here.Login()
+    Eq(#here.navigated, 0, "the same continent, no arrow: no route")
+end
+
 -- A step with no waypoint and none kept: the guide's route goes, so the
 -- GPS never points at a step the guide has left.
 function T.aStepWithNoWaypoint_takesTheGuidesRouteAway()

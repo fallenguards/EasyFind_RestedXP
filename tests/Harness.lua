@@ -275,7 +275,9 @@ function Harness.Load(opts)
                 local p = ctx.player
                 if p and p.map == map then return Vec(p.x, p.y) end
             end,
-            GetWorldPosFromMapPos = function(_, v) return 0, Vec(v.x * 1000, v.y * 1000) end,
+            -- Every map on continent 0 unless ctx.continent says otherwise.
+            GetWorldPosFromMapPos = function(m, v) return (ctx.continent and ctx.continent[m]) or 0, Vec(v.x * 1000, v.y * 1000) end,
+            GetBestMapForUnit = function() return ctx.player and ctx.player.map end,
         },
         EasyFind = { API = api },
         C_AddOns = { IsAddOnLoaded = function(name) return name == "RXPGuides" and opts.rxp ~= false end },

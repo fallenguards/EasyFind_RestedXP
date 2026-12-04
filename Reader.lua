@@ -266,13 +266,37 @@ local function YardsTo(e)
     return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2)
 end
 
+-- The world (continent instance) a map point lies on, or nil.
+local function WorldOf(mapID, x, y)
+    if not (mapID and C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    return (C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y)))
+end
+
+-- The step's own spot on another continent than the player's: RestedXP
+-- shows no arrow for it, and the GPS goes there all the same (Undercity to
+-- Thousand Needles, "Go to step" too, 2026-12-04).
+function Reader.FarSpot()
+    local step = Reader.Step()
+    local e = step and Reader.FirstSpot(step)
+    if not e then return nil end
+    local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local pos = map and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(map, "player")
+    if not pos then return nil end
+    local here, there = WorldOf(map, pos:GetXY()), WorldOf(e.zone, e.x / 100, e.y / 100)
+    return here ~= nil and there ~= nil and here ~= there and e or nil
+end
+
 -- The waypoint its arrow points at, or nil. Shown, the arrow's own: a done
 -- spot stays on it while its step lasts. Switched off in its settings, the
 -- one it would show. Hidden on a step with no spot of its own, the spot it
 -- keeps from the step before while the player stands by it (a book in the
--- shelf there).
+-- shelf there); on a step whose spot is on another continent, that spot.
 function Reader.Target()
     local arrow = Reader.Arrow()
+    if arrow and not arrow:IsShown() then
+        local far = Reader.FarSpot()
+        if far then return far end
+    end
     local e = arrow and arrow.element
     if not Spot(e) then return nil end
     if arrow:IsShown() then return e end
