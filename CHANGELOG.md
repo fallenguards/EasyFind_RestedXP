@@ -4,6 +4,21 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.2.0] - 2026-12-04
+
+### Added
+- **Stay on a step until done**: when a guide moves on from a step to finish it along the way, the route stays at that step's spot until it is done or you tick it off. On by default, in this extension's settings
+
+### Changed
+- **Settings page in sections**: following, RestedXP's arrow, what goes under the GPS arrow, and what the guide's steps add
+
+### Fixed
+- **Flight steps**: a step that says to fly somewhere leads to that place, and the GPS takes the fastest flight there. Before, it led to the flight master the step named, so hearthing to another town to fly from there sent you to the guide's flight master first
+- **A reload in a fight** keeps the target buttons under the GPS arrow
+- **A step on another continent**: the GPS leads you to a guide step's spot on another continent, where RestedXP shows no arrow, and Go to step in a step's right-click menu does too
+
+---
+
 ## [1.1.2] - 2026-12-01
 
 ### Fixed
