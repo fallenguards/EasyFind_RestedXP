@@ -5,8 +5,8 @@
 ## X-Curse-Project-ID: 1820409
 ## Version: 1.2.0
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
-## Group: EasyFind
-## Category: Quests
+## Group: EasyFind_RestedXP
+## Category: EasyFind Extensions
 ## Dependencies: EasyFind
 ## OptionalDeps: RXPGuides, EasyFind_GPS
 ## SavedVariables: EasyFindRestedXPDB
