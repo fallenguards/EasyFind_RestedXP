@@ -108,6 +108,7 @@ function Harness.Load(opts)
                 return true
             end
             if name == "destination" then return ctx.gps.dest end
+            if name == "rideLanding" then return ctx.rideLanding and ctx.rideLanding(a, b) or nil end
             -- What a guide lays over the GPS, as last sent.
             if name == "deathSkip" then ctx.deathSkip = a end
             if name == "setStatus" then ctx.status = a end

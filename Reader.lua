@@ -617,11 +617,34 @@ function Reader.FlightGoal(step)
     end
 end
 
+-- A step whose open work is reaching a zone (".zone Stranglethorn Vale")
+-- with its spot where a ride boards (the zeppelin tower) leads to where
+-- that ride lands there, by any way: the tower is one way there, not the
+-- goal (2026-12-07: off the wrong zeppelin at Undercity, the GPS took him
+-- back to Orgrimmar's tower past the zeppelin from Undercity to Grom'gol).
+function Reader.RideGoal(step)
+    local API = EasyFind and EasyFind.API
+    if not (API and API.HasAction("gps", "rideLanding")) then return nil end
+    local here = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    for _, el in ipairs(Elements(step)) do
+        if el.tag == "zone" and type(el.map) == "number" and el.map ~= here and not el.completed then
+            local spot = Reader.FirstSpot(step)
+            local goal = spot and API.CallAction("gps", "rideLanding",
+                { mapID = spot.zone, x = spot.x / 100, y = spot.y / 100 }, el.map)
+            if type(goal) == "table" and goal.mapID then
+                goal.text = Reader.Clean(el.text)
+                return goal
+            end
+        end
+    end
+end
+
 -- A spot as the GPS takes it: the step's creature, its words, its quest
--- mark, from the step it speaks for; a flight step, the place it flies to.
+-- mark, from the step it speaks for; a flight step, the place it flies to;
+-- a ride's step, where it lands.
 function Reader.Dest(e)
     local step = WordsStep(e)
-    local fly = Reader.FlightGoal(step)
+    local fly = Reader.FlightGoal(step) or Reader.RideGoal(step)
     if fly then
         return { name = fly.text or "", mapID = fly.mapID, x = fly.x, y = fly.y, step = fly.text,
                  quietArrival = true, hold = true }

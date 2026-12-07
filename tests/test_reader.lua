@@ -164,4 +164,32 @@ function T.aVersionReadOtherwise_isNotReady()
     True(not Harness.Load({ broken = true }).ns.Reader.Ready())
 end
 
+-- "Take the Zeppelin to Stranglethorn Vale" with its spot at Durotar's
+-- tower (Forever, 2026-12-07: off the wrong zeppelin at Undercity, the GPS
+-- took him back to Orgrimmar's tower): the step leads to where the ride
+-- lands, so the zeppelin from Undercity to Grom'gol is a way there.
+function T.aZoneStepAtARidesTower_leadsToWhereTheRideLands()
+    local ctx = Harness.Load()
+    local R = ctx.ns.Reader
+    local step = ctx.guide.steps[3]
+    step.elements = {
+        { tag = "goto", zone = 1411, x = 50.0, y = 13.0, step = step, completed = true, text = ">>Go up the Zeppelin Tower" },
+        { tag = "zone", map = 1434, step = step, text = ">>Take the Zeppelin to Stranglethorn Vale" },
+    }
+    local asked
+    ctx.rideLanding = function(spot, zone)
+        asked = { spot = spot, zone = zone }
+        if spot.mapID == 1411 and zone == 1434 then return { mapID = 1434, x = 0.3117, y = 0.3045 } end
+    end
+    ctx.player = { map = 1420, x = 0.61, y = 0.59 }
+    local d = R.Dest(step.elements[1])
+    Eq(asked.zone, 1434, "the zone the step goes to")
+    Eq(d.mapID, 1434, "Grom'gol, not the tower")
+    Eq(d.name, "Take the Zeppelin to Stranglethorn Vale")
+    ctx.player = { map = 1434, x = 0.31, y = 0.30 }
+    asked = nil
+    Eq(R.Dest(step.elements[1]).mapID, 1411, "in the zone already: the step's own spot")
+    Eq(asked, nil, "nothing asked")
+end
+
 return T
