@@ -546,6 +546,34 @@ function T.inAFight_theTargetsWaitForItsEnd()
     Eq(ctx.panel.shown, false)
 end
 
+-- A route of the player's own: the guide's buttons go back to its panels
+-- (2026-12-07: a Lashtail Raptor button on the way to the priest trainer),
+-- and under the arrow again once the guide leads.
+function T.aRouteOfThePlayersOwn_leavesTheGuidesButtonsInItsPanels()
+    local ctx = Harness.Load()
+    ctx.Point(3)
+    ctx.Login()
+    ctx.SetTargets({}, { "Scarlet Warrior" })
+    ctx.rxp.activeItems[6948] = "p"
+    ctx.rxp.UpdateItemFrame()
+    ctx.Settle()
+    Eq(#ctx.targets, 1)
+    Eq(#ctx.uses, 1)
+    ctx.PlayerRoute("Priest Trainer")
+    Eq(#ctx.targets, 0, "no guide creature under the arrow to the trainer")
+    Eq(#ctx.uses, 0, "nor its things to use")
+    Eq(ctx.panel.shown, true, "its targets panel its own again")
+    Eq(ctx.itemPanel.shown, true, "its items panel too")
+    ctx.SetTargets({}, { "Scarlet Warrior", "Lashtail Raptor" })
+    ctx.Settle()
+    Eq(#ctx.targets, 0, "a new step's list waits too")
+    ctx.ClearRoute()
+    ctx.Settle()
+    Eq(#ctx.targets, 2, "the guide leads again: back")
+    Eq(#ctx.uses, 1)
+    Eq(ctx.panel.shown, false)
+end
+
 -- A reload in a fight still loads unlocked, but RestedXP's guide arrives
 -- only after the lockdown starts (/efd reloadfight, 2026-11-24): its own
 -- panel stood in for the arrow's buttons until the fight ended. The

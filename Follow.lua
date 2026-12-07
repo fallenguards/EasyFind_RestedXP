@@ -237,6 +237,10 @@ local function AwaitingGuide()
     return false
 end
 
+-- The guide's buttons belong under its own route: a route of the player's
+-- own leaves them in the guide's panels.
+local function Guiding() return Follow.On() and not state.yielded and Reader.Ready() end
+
 -- The guide's creatures under the GPS arrow while it follows, a Target
 -- button each, kept per character for a reload (Follow.Replay).
 local sentTargets = ""
@@ -244,7 +248,7 @@ function Follow.SyncTargets()
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
     if AwaitingGuide() then return end
     local can = API.HasAction("gps", "setTargets")
-    local list = can and Follow.On() and Reader.Ready() and Reader.Targets(Lead()) or {}
+    local list = can and Guiding() and Reader.Targets(Lead()) or {}
     local key = TargetsKey(list)
     if can and key ~= sentTargets then
         sentTargets = key
@@ -263,7 +267,7 @@ function Follow.SyncUses()
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
     if AwaitingGuide() then return end
     local can = API.HasAction("gps", "setUses")
-    local list = can and Follow.On() and Reader.Ready() and Reader.Uses() or {}
+    local list = can and Guiding() and Reader.Uses() or {}
     local key = UsesKey(list)
     if can and key ~= sentUses then
         sentUses = key
@@ -426,6 +430,8 @@ API.On("gps", "routeStarted", function(dest)
         Char().heldAt = e and Reader.Key(e) or false
     end
     Fade(ArrowOut())
+    Follow.SyncTargets()
+    Follow.SyncUses()
     Follow.SyncExtras()
 end)
 
