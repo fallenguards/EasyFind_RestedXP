@@ -2,7 +2,7 @@
 -- and the guide's next few after it as stops, routed for real (walks,
 -- lifts, flights, boats). A route of the player's own holds until it ends
 -- or the arrow moves to another waypoint. The guide's route cleared by the
--- player is led again from where they stand; arrived at, it is not.
+-- player, or arrived at, stays ended until the arrow moves on.
 local _, ns = ...
 local Reader = ns.Reader
 local API = EasyFind and EasyFind.API
@@ -438,18 +438,25 @@ end)
 API.On("gps", "arrived", function() state.arrived = true end)
 
 -- A route over: the player's own, the guide leads again; the guide's
--- cleared by the player, a reset, led again from here (the Follow switch
--- turns it off; a clear left it off, and the player thought it broken,
--- 2026-11-18); the guide's arrived at, not again for that waypoint.
+-- cleared by the player, held at its waypoint as a route of their own is,
+-- led again once the arrow moves on or a step is picked (it came straight
+-- back: "if i'm trying to clear the route, i don't want it immediately
+-- back", 2026-12-09; left off for good it read as broken, 2026-11-18); the
+-- guide's arrived at, not again for that waypoint.
 API.On("gps", "routeCleared", function()
-    local theirs, arrived = state.yielded, state.arrived
+    local theirs, arrived, leading = state.yielded, state.arrived, state.leading
     state.leading, state.yielded, state.arrived, state.routed = false, false, false, false
     Fade(false)
     Follow.SyncExtras()
-    if theirs or not arrived then
+    if theirs then
         Char().heldAt = nil
         state.force = true
         Follow.Schedule()
+    elseif leading and not arrived then
+        local e = Lead()
+        state.yielded = true
+        Char().heldAt = e and Reader.Key(e) or false
+        Fade(ArrowOut())
     end
 end)
 

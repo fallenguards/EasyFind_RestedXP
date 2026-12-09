@@ -189,17 +189,35 @@ function T.aRouteOfThePlayersOwn_withNoWaypointShown()
     Eq(#ctx.navigated, 1)
 end
 
--- Cleared to reset it, the guide's route stayed off and the player saw a
--- broken follow (Forever, 2026-11-18): a clear leads again from here; the
--- Follow switch is what turns the guide off.
-function T.aGuideRouteThePlayerCleared_isLedAgain()
+-- The guide's route cleared by the player stays cleared for that waypoint
+-- ("if i'm trying to clear the route, i don't want it immediately back",
+-- 2026-12-09); the guide's next waypoint leads again, so following is never
+-- left off for good (that read as broken, 2026-11-18), and a step picked
+-- leads at once.
+function T.aGuideRouteThePlayerCleared_staysClearedTillTheGuideMoves()
     local ctx = Harness.Load()
     ctx.Point(1)
     ctx.Login()
     ctx.ClearRoute()
     ctx.Settle()
-    Eq(#ctx.navigated, 2, "the same waypoint led again")
-    Eq(Last(ctx).dest[1].name, "Farmer Furlbrow")
+    Eq(#ctx.navigated, 1, "not led straight back")
+    ctx.Point(1)
+    ctx.Settle()
+    Eq(#ctx.navigated, 1, "the same waypoint stays cleared")
+    ctx.Point(2)
+    ctx.Settle()
+    Eq(#ctx.navigated, 2, "the next one leads again")
+end
+
+function T.aClearedGuideRoute_aStepPicked_leadsAtOnce()
+    local ctx = Harness.Load()
+    ctx.Point(1)
+    ctx.Login()
+    ctx.ClearRoute()
+    ctx.Settle()
+    ctx.ns.Follow.Picked()
+    ctx.Settle()
+    Eq(#ctx.navigated, 2, "a step picked")
 end
 
 -- Arrived at, the route the GPS clears itself stays ended for that waypoint.
