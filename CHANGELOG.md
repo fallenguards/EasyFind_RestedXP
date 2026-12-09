@@ -4,6 +4,19 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.3.0] - 2026-12-09
+
+### Changed
+- **@rxp**: lists the steps ahead in the guide's order
+- **Flight steps**: lead to the flight point by its name
+- **Rides**: a step to take a ride to a zone leads to where it lands
+- **Your own route**: a route of your own puts away the guide's buttons
+
+### Fixed
+- **Clear route**: a cleared guide route stays cleared until the guide moves on to its next step
+
+---
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
