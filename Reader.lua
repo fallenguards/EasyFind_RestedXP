@@ -591,7 +591,7 @@ local function FlightPoint(location, maps)
             local theirs = (node.faction or 0) ~= 0 and side and node.faction ~= side
             if name and not theirs and node.position and name:find(location, 1, true) then
                 local x, y = node.position:GetXY()
-                return { mapID = map, x = x, y = y }
+                return { mapID = map, x = x, y = y, name = node.name }
             end
         end
     end
@@ -633,6 +633,8 @@ function Reader.RideGoal(step)
                 { mapID = spot.zone, x = spot.x / 100, y = spot.y / 100 }, el.map)
             if type(goal) == "table" and goal.mapID then
                 goal.text = Reader.Clean(el.text)
+                local info = C_Map.GetMapInfo and C_Map.GetMapInfo(el.map)
+                goal.name = goal.name or (info and info.name)
                 return goal
             end
         end
@@ -644,9 +646,11 @@ end
 -- a ride's step, where it lands.
 function Reader.Dest(e)
     local step = WordsStep(e)
+    -- The place, never the guide's sentence: the GPS words the way it takes
+    -- ("Fly to Booty Bay" titled a walk with flights avoided, 2026-12-09).
     local fly = Reader.FlightGoal(step) or Reader.RideGoal(step)
     if fly then
-        return { name = fly.text or "", mapID = fly.mapID, x = fly.x, y = fly.y, step = fly.text,
+        return { name = fly.name or fly.text or "", mapID = fly.mapID, x = fly.x, y = fly.y,
                  quietArrival = true, hold = true }
     end
     local npc = Reader.TargetName(step)

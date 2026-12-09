@@ -755,9 +755,12 @@ function T.flightSteps_leadWhereTheyFly_asOneStop()
     local dest = Last(ctx).dest
     Eq(dest[1].mapID, KALIMDOR, "Thunder Bluff's flight point")
     Eq(dest[1].x, 0.46, "the player's side's, not the other's")
-    Eq(dest[1].name, "Fly to Thunder Bluff")
+    -- The place by the game's name, no sentence: the GPS words the way it
+    -- takes, a walk with flights avoided (2026-12-09).
+    Eq(dest[1].name, "Thunder Bluff, Mulgore")
+    Eq(dest[1].step, nil, "the guide's sentence is not the GPS's step")
     Eq(dest[1].npcName, nil, "no master named to talk to")
-    True(dest[2] and dest[2].name ~= "Fly to Thunder Bluff", "the second flight there is no stop of its own")
+    True(dest[2] and dest[2].name ~= "Thunder Bluff, Mulgore", "the second flight there is no stop of its own")
     steps[1].elements[2].completed = true
     steps[2].elements[2].completed = true
     ctx.Message("RXPGuidesV2_GuideStepsChanged")
