@@ -53,7 +53,10 @@ local function GuideRows()
         if group then words[#words + 1] = group end
         out[#out + 1] = { name = name, nameLower = slower(name), keywords = words, keywordsLower = Lower(words),
                           searchCommandDesc = group and sformat(L["GUIDE_SUB"], group) or L["EXT_NAME"],
-                          icon = LOGO, rxpGuideKey = GuideKey(g) }
+                          icon = LOGO, rxpGuideKey = GuideKey(g),
+                          -- RestedXP's own guide order, which EasyFind keeps
+                          -- among equal scores (an empty scope) only so.
+                          clipOrder = #out + 1 }
     end
     return out
 end
@@ -89,7 +92,10 @@ local function StepRows()
             local spot = Reader.FirstSpot(step)
             out[#out + 1] = { name = text, nameLower = slower(text), keywords = words, keywordsLower = Lower(words),
                               searchCommandDesc = sformat(L["STEP_SUB"], i, guideName), mapID = spot and spot.zone,
-                              icon = StepIcon(step), rxpStep = i }
+                              icon = StepIcon(step), rxpStep = i,
+                              -- The guide's order: an empty @rxp lists the
+                              -- steps ahead in it, not sorted by name.
+                              clipOrder = i }
         end
     end
     return out

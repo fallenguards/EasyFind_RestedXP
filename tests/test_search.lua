@@ -57,6 +57,18 @@ function T.theStepsPage_listsWhatIsAhead()
     Eq(ctx.extension.scope, "rxpsteps", "the tile opens it")
 end
 
+-- An empty @rxp or guide list gives every row the same score; EasyFind then
+-- sorts them by name unless each carries its place in the provider's order.
+function T.stepsAndGuides_keepTheirOrder_inAnEmptyScope()
+    local ctx = Harness.Load()
+    local steps = ctx.providers.rxpsteps.rows()
+    True(#steps > 1, "steps to order")
+    for _, row in ipairs(steps) do Eq(row.clipOrder, row.rxpStep, row.name .. ": its place in the guide") end
+    local guides = ctx.providers.rxpguides.rows()
+    True(#guides > 1, "guides to order")
+    for i, row in ipairs(guides) do Eq(row.clipOrder, i, row.name .. "'s place") end
+end
+
 function T.aQuestRow_namesTheStepThatTakesIt()
     local ctx = Harness.Load()
     local d = Decorator(ctx)
