@@ -420,6 +420,9 @@ function Follow.SetAhead(n)
     if state.leading then Follow.LeadNow() end
 end
 
+-- Asked by the GPS before it follows a waypoint given to TomTom.
+if API.RegisterAction then API.RegisterAction("restedxp", "leads", Follow.On) end
+
 -- The player's own route: it holds until the guide's arrow moves on.
 API.On("gps", "routeStarted", function(dest)
     local mine = Ours(dest)
