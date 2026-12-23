@@ -4,6 +4,13 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.3.1] - 2026-12-23
+
+### Fixed
+- **With TomTom**: when the GPS follows both your guide and TomTom's arrow, a step RestedXP hands to TomTom no longer starts a second route
+
+---
+
 ## [1.3.0] - 2026-12-09
 
 ### Changed
