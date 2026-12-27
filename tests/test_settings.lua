@@ -115,6 +115,26 @@ function T.targetsAsIconsOnly_isOffUntilSwitchedOn_throughTheGPS()
     True(Find(Page(Harness.Load({ iconsOnly = false })), "Targets as icons only") == nil, "a GPS from before it: no row")
 end
 
+-- Reset to default on its page: every row back as a new install has it.
+function T.resetToDefault_putsEveryRowBack_theGPSsToo()
+    local ctx = Harness.Load()
+    local rows = Page(ctx)
+    local was = {}
+    for i, r in ipairs(rows) do
+        if r.kind == "check" then
+            was[i] = r.get()
+            r.set(not was[i])
+        end
+    end
+    ctx.env.EasyFindRestedXPDB.ahead = 4
+    ctx.extension.resetSettings()
+    for i, r in ipairs(rows) do
+        if r.kind == "check" then Eq(r.get(), was[i], r.label) end
+    end
+    Eq(Find(rows, "Targets as icons only").get(), false, "an option stays off")
+    Eq(ctx.env.EasyFindRestedXPDB.ahead, nil, "steps ahead at its default")
+end
+
 function T.aGPSFromBeforeThem_showsNeither()
     local rows = Page(Harness.Load({ look = false }))
     Eq(Find(rows, "Items to use as icons"), nil)

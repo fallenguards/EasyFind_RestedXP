@@ -202,6 +202,29 @@ local function Settings(page, kit)
     Extra("circuits", "setCircuit", "CIRCUITS")
 end
 
+-- The page as a new install has it, the GPS's own switches on it too. Only
+-- what differs is set: a setter acts on the route.
+local GPS_DEFAULTS = { arrowBox = true, useIcons = true, targetPairs = true, targetIconsOnly = false }
+local function ResetSettings()
+    local function Back(get, set, want, key)
+        if get(key) ~= want then
+            if key then set(key, want) else set(want) end
+        end
+    end
+    Back(Follow.Ahead, Follow.SetAhead, Follow.AHEAD_DEFAULT)
+    Back(Follow.On, Follow.SetOn, true)
+    Back(Follow.HidesArrow, Follow.SetHidesArrow, true)
+    Back(Follow.OwnArrow, Follow.SetOwnArrow, false)
+    for _, key in ipairs({ "finish", "deathSkip", "grindXP", "circuits" }) do
+        Back(Follow.Extra, Follow.SetExtra, true, key)
+    end
+    for action, want in pairs(GPS_DEFAULTS) do
+        if API.HasAction("gps", action) and API.CallAction("gps", action) ~= want then
+            API.CallAction("gps", action, want)
+        end
+    end
+end
+
 API.RegisterExtension({
     id = KEY,
     name = L["EXT_NAME"],
@@ -210,6 +233,7 @@ API.RegisterExtension({
     keywords = { L["KW_GUIDE"] },
     scope = STEPS_KEY,
     settings = Settings,
+    resetSettings = ResetSettings,
     menu = function()
         return {
             { kind = "check", label = L["FOLLOW"], get = Follow.On, set = Follow.SetOn },

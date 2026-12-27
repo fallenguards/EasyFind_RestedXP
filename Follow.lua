@@ -14,7 +14,7 @@ ns.Follow = Follow
 local mabs, tonumber, ipairs = math.abs, tonumber, ipairs
 local SAME = 0.0005           -- map fractions this close are one spot
 local SETTLE = 0.2            -- seconds: a burst of guide changes acts once
-local AHEAD_MAX = 5
+local AHEAD_MAX, AHEAD_DEFAULT = 5, 2
 
 local function DB()
     EasyFindRestedXPDB = EasyFindRestedXPDB or {}
@@ -33,10 +33,10 @@ function Follow.HidesArrow() return DB().keepArrow ~= true end
 -- Its arrow beside the GPS's on a route of the player's own: off unless set.
 function Follow.OwnArrow() return DB().ownArrow == true end
 function Follow.Ahead()
-    local n = tonumber(DB().ahead) or 2
+    local n = tonumber(DB().ahead) or AHEAD_DEFAULT
     return n < 0 and 0 or n > AHEAD_MAX and AHEAD_MAX or n
 end
-Follow.AHEAD_MAX = AHEAD_MAX
+Follow.AHEAD_MAX, Follow.AHEAD_DEFAULT = AHEAD_MAX, AHEAD_DEFAULT
 
 -- force: send the guide's route even when it is the one sent last.
 -- routed: the GPS has a route up, the guide's or the player's own.
@@ -416,7 +416,7 @@ function Follow.SetOwnArrow(on)
 end
 
 function Follow.SetAhead(n)
-    DB().ahead = n
+    DB().ahead = n ~= AHEAD_DEFAULT and n or nil
     if state.leading then Follow.LeadNow() end
 end
 
