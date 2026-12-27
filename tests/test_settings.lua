@@ -9,8 +9,8 @@ local T = {}
 local LOCALES = { "enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }
 -- The keys a switch's label reads, and the room its row has: about 28
 -- Latin letters (a cut showed at 28), a CJK or Hangul character two.
-local SWITCHES = { "FOLLOW", "HIDE_ARROW", "OWN_ARROW", "BOX", "USE_ICONS", "TARGET_PAIRS", "DEATH_SKIP", "GRIND_XP",
-                   "CIRCUITS", "FINISH" }
+local SWITCHES = { "FOLLOW", "HIDE_ARROW", "OWN_ARROW", "BOX", "USE_ICONS", "TARGET_PAIRS", "TARGET_ICONS_ONLY",
+                   "DEATH_SKIP", "GRIND_XP", "CIRCUITS", "FINISH" }
 local ROOM = 28
 
 -- The page built with a stand-in kit: its rows in order.
@@ -95,6 +95,24 @@ function T.theButtonsUnderTheArrow_areSwitchedOnThisPage()
     for i, r in ipairs(rows) do
         if r.label == "Items to use as icons" then Eq(rows[i - 1].label, "Box under the arrow", "under the box's switch") end
     end
+end
+
+-- The Target buttons as icons alone: an option, off as the GPS has it.
+function T.targetsAsIconsOnly_isOffUntilSwitchedOn_throughTheGPS()
+    local ctx = Harness.Load()
+    local rows = Page(ctx)
+    local row = Find(rows, "Targets as icons only")
+    True(row ~= nil and row.tooltip ~= nil, "on this page, saying where the name went")
+    Eq(row.get(), false, "off as the GPS has it")
+    row.set(true)
+    Eq(ctx.look.targetIconsOnly, true, "set through the GPS")
+    Eq(row.get(), true, "and read back")
+    row.set(false)
+    Eq(row.get(), false)
+    for i, r in ipairs(rows) do
+        if r.label == "Targets as icons only" then Eq(rows[i - 1].label, "Two targets to a row", "under the pairs switch") end
+    end
+    True(Find(Page(Harness.Load({ iconsOnly = false })), "Targets as icons only") == nil, "a GPS from before it: no row")
 end
 
 function T.aGPSFromBeforeThem_showsNeither()

@@ -96,6 +96,7 @@ function Harness.Load(opts)
         HasAction = function(id, name)
             if id ~= "gps" or opts.gps == false then return false end
             if (name == "useIcons" or name == "targetPairs") and opts.look == false then return false end
+            if name == "targetIconsOnly" and (opts.look == false or opts.iconsOnly == false) then return false end
             return name ~= "navigateTrip" or opts.trip ~= false
         end,
         CallAction = function(_, name, a, b)
@@ -122,6 +123,12 @@ function Harness.Load(opts)
             if name == "useIcons" or name == "targetPairs" then
                 ctx.look = ctx.look or {}
                 if a == nil then return ctx.look[name] ~= false end
+                ctx.look[name] = a
+            end
+            -- Off until switched on.
+            if name == "targetIconsOnly" then
+                ctx.look = ctx.look or {}
+                if a == nil then return ctx.look[name] == true end
                 ctx.look[name] = a
             end
             if name == "clear" then

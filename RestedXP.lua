@@ -194,6 +194,7 @@ local function Settings(page, kit)
     GPSSwitch("arrowBox", "BOX")
     GPSSwitch("useIcons", "USE_ICONS")
     GPSSwitch("targetPairs", "TARGET_PAIRS")
+    GPSSwitch("targetIconsOnly", "TARGET_ICONS_ONLY")
 
     Section("SEC_STEPS")
     Extra("deathSkip", "deathSkip", "DEATH_SKIP")
