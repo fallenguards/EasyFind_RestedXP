@@ -4,6 +4,16 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.4.0] - 2026-12-28
+
+### Added
+- **Targets as icons only**: the settings page has the GPS's "Targets as icons only" switch, for Target buttons under the arrow as icons without names (EasyFind: GPS Navigation Extension 1.20.0 or later)
+
+### Fixed
+- **Reset to default**: "Reset to default" on the settings page now puts the page's settings back. The button was greyed out
+
+---
+
 ## [1.3.1] - 2026-12-23
 
 ### Fixed
