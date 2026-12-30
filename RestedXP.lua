@@ -102,7 +102,7 @@ local function StepRows()
 end
 
 local function StepPlace(row)
-    local g = Reader.Guide()
+    local g = row.rxpStep and Reader.Guide()
     local spot = g and Reader.FirstSpot(g.steps[row.rxpStep])
     if not spot then return nil end
     return { name = row.name, mapID = spot.zone, x = spot.x / 100, y = spot.y / 100, step = row.name }
@@ -151,6 +151,45 @@ end
 
 local function ItemMention(row)
     return row.itemID and ITEM_ROWS[row.category] and Upcoming(Index().items[row.itemID]) or nil
+end
+
+-- ==== the items the guide still asks for ========================================
+
+-- What the steps ahead ask for and the bags and bank lack, the soonest first.
+local function ItemRows()
+    local out = {}
+    for id, list in pairs(Index().items) do
+        local m = Upcoming(list)
+        local have = m and C_Item.GetItemCount(id, true) or 0
+        if m and have < m.count then
+            local name = C_Item.GetItemNameByID(id)
+            if name then
+                out[#out + 1] = { name = name, nameLower = slower(name), itemID = id, icon = C_Item.GetItemIconByID(id),
+                                  searchCommandDesc = sformat(L["ITEM_NEED"], m.step, m.count, have),
+                                  rxpItem = m.step, ownCounted = true, scopedName = true, noPin = true, noLearn = true }
+            else
+                C_Item.RequestLoadItemDataByID(id)
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.rxpItem ~= b.rxpItem then return a.rxpItem < b.rxpItem end
+        return a.name < b.name
+    end)
+    for i = 1, #out do out[i].clipOrder = i end
+    return out
+end
+
+local pages
+local function Pages()
+    pages = pages or { { title = L["PAGE_ITEMS"], words = { L["PAGE_ITEMS"], "items", "needed" }, rows = ItemRows } }
+    return pages
+end
+
+-- An item's sources where EasyFind lists them, else a search for it.
+local function FindItem(row)
+    if API.ShowItemSources and API.ShowItemSources(row.itemID) then return end
+    API.OpenSearch(row.name)
 end
 
 -- ==== settings, tile and registration ==========================================
@@ -266,11 +305,20 @@ API.RegisterSearchProvider({
     lowResults = true,
     aliases = { "rxp", "guide" },
     words = { L["KW_STEP"] },
-    hint = { click = L["HINT_STEP"] },
+    hint = function(row) return { click = row.rxpItem and L["HINT_ITEM"] or L["HINT_STEP"] } end,
     rows = StepRows,
-    browse = function(row) return row.rxpStep >= Reader.CurrentIndex() end,
+    pages = Pages,
+    browse = function(row) return row.rxpStep ~= nil and row.rxpStep >= Reader.CurrentIndex() end,
     place = StepPlace,
-    select = function(row) Reader.SetStep(row.rxpStep) end,
+    tooltip = function(row, tt)
+        if not row.rxpItem then return false end
+        tt:SetItemByID(row.itemID)
+        return true
+    end,
+    select = function(row)
+        if row.rxpItem then return FindItem(row) end
+        Reader.SetStep(row.rxpStep)
+    end,
 })
 
 API.RegisterRowDecorator({

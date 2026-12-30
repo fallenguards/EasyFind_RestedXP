@@ -98,6 +98,37 @@ function T.aBagItem_aLaterStepNeeds_isMarked()
     True(not d.applies(okra), "its step is behind: nothing to keep it for")
 end
 
+-- @rxp items: what the steps ahead ask for and the bags lack.
+function T.theItemsPage_listsWhatIsStillNeeded()
+    local ctx = Harness.Load()
+    local p = ctx.providers.rxpsteps
+    local have, opened = 1, nil
+    ctx["env"].C_Item = {
+        GetItemCount = function() return have end, GetItemNameByID = function(id) return id == 732 and "Okra" or nil end,
+        GetItemIconByID = function() return 5 end, RequestLoadItemDataByID = function() end,
+    }
+    ctx["env"].EasyFind.API.ShowItemSources = function(id) opened = id return true end
+    ctx.Point(1)
+    local page = p.pages()[1]
+    Eq(page.title, "Items still needed")
+    local rows = page.rows()
+    Eq(#rows, 1)
+    Eq(rows[1].name, "Okra")
+    Eq(rows[1].searchCommandDesc, "Step 4 needs 4, you have 1")
+    Eq(rows[1].ownCounted, true, "EasyFind's own Owned count left off")
+    Eq(p.hint(rows[1]).click, "Find it")
+    Eq(p.place(rows[1]), nil)
+    p.select(rows[1])
+    Eq(opened, 732, "a click finds the item")
+    Eq(ctx.setStep, nil, "and never moves the guide")
+    Eq(p.hint(p.rows()[1]).click, "Go to step")
+    have = 4
+    Eq(#page.rows(), 0, "enough of it")
+    have = 0
+    ctx.rxpData.currentStep = 5
+    Eq(#page.rows(), 0, "its step is behind")
+end
+
 function T.aNewGuide_rebuildsTheStepRows_aNewStepOnlyRepaints()
     local ctx = Harness.Load()
     ctx.Login()
