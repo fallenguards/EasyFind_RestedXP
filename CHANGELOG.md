@@ -4,6 +4,13 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.5.0] - 2026-12-31
+
+### Added
+- **Items still needed**: type @rxp items to list the items later steps of your guide ask for and you do not have enough of, the soonest step first. Each says the step, how many it needs and how many you have, and a click finds the item. Needs EasyFind 5.9.0 or later
+
+---
+
 ## [1.4.0] - 2026-12-28
 
 ### Added

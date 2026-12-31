@@ -21,6 +21,7 @@ For Classic Era, TBC Anniversary, Mists Classic, WoW Forever and retail. Require
 - Search the loaded guide's steps, or type @rxp to list them; click a step to jump the guide there, or its GPS button for a route to it.
 - Quests in EasyFind's search name the guide step they belong to, with "Go to step" on the right-click menu.
 - Bag items a later step still needs are marked.
+- Type @rxp items for the items later steps ask for and you do not have enough of (EasyFind 5.9.0 or later).
 
 ## Settings
 

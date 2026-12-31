@@ -3,7 +3,18 @@
 ## Notes: EasyFind's GPS follows your RestedXP guide waypoint by waypoint, and its guides, steps and quests are found from EasyFind's search bar. Requires EasyFind and RestedXP Guides.
 ## Author: justawower
 ## X-Curse-Project-ID: 1820409
-## Version: 1.4.0
+## Version: 1.5.0
+## X-EasyFind-News: 1.5.0 Type @rxp items to list the items later steps of your guide need and you do not have enough of
+## X-EasyFind-News-deDE: 1.5.0 Tippe @rxp items, um die Gegenstände aufzulisten, die spätere Schritte deines Guides brauchen und von denen du nicht genug hast
+## X-EasyFind-News-esES: 1.5.0 Escribe @rxp items para ver los objetos que piden los próximos pasos de tu guía y de los que no tienes suficientes
+## X-EasyFind-News-esMX: 1.5.0 Escribe @rxp items para ver los objetos que piden los próximos pasos de tu guía y de los que no tienes suficientes
+## X-EasyFind-News-frFR: 1.5.0 Tapez @rxp items pour voir les objets que les prochaines étapes de votre guide demandent et dont vous n'avez pas assez
+## X-EasyFind-News-itIT: 1.5.0 Scrivi @rxp items per vedere gli oggetti che servono ai prossimi passi della tua guida e di cui non hai abbastanza
+## X-EasyFind-News-koKR: 1.5.0 @rxp items를 입력하면 가이드의 다음 단계들에 필요하지만 아직 부족한 아이템이 표시됩니다
+## X-EasyFind-News-ptBR: 1.5.0 Digite @rxp items para ver os itens que os próximos passos do seu guia pedem e que você não tem em quantidade suficiente
+## X-EasyFind-News-ruRU: 1.5.0 Введите @rxp items, чтобы увидеть предметы, которые нужны для следующих шагов руководства и которых вам не хватает
+## X-EasyFind-News-zhCN: 1.5.0 输入 @rxp items，列出指南后续步骤需要而你数量不足的物品
+## X-EasyFind-News-zhTW: 1.5.0 輸入 @rxp items，列出指南後續步驟需要而你數量不足的物品
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
 ## Category: Quests
