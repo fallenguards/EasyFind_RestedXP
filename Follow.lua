@@ -237,9 +237,15 @@ local function AwaitingGuide()
     return false
 end
 
--- The guide's buttons belong under its own route: a route of the player's
--- own leaves them in the guide's panels.
+-- The guide's buttons belong under its own route: none on a route of the
+-- player's own.
 local function Guiding() return Follow.On() and not state.yielded and Reader.Ready() end
+
+-- Its panels are out with n buttons under the arrow, and on a route of the
+-- player's own as its arrow is.
+local function PanelsOut(n)
+    return Follow.HidesArrow() and (n > 0 or (Follow.On() and state.yielded and ArrowOut())) or false
+end
 
 -- The guide's creatures under the GPS arrow while it follows, a Target
 -- button each, kept per character for a reload (Follow.Replay).
@@ -257,7 +263,7 @@ function Follow.SyncTargets()
         for i, t in ipairs(list) do kept[i] = { kind = t.kind, name = t.name } end
         Char().targets = kept
     end
-    HidePanel("targets", #list > 0 and Follow.HidesArrow())
+    HidePanel("targets", PanelsOut(#list))
 end
 
 -- What the guide's steps say to use (an item, a spell, a macro) under the
@@ -278,7 +284,7 @@ function Follow.SyncUses()
         end
         Char().uses = kept
     end
-    HidePanel("items", #list > 0 and Follow.HidesArrow())
+    HidePanel("items", PanelsOut(#list))
 end
 
 -- A reload in a fight still loads unlocked, but RestedXP's guide arrives
@@ -413,6 +419,8 @@ end
 function Follow.SetOwnArrow(on)
     DB().ownArrow = on and true or nil
     Fade(ArrowOut())
+    Follow.SyncTargets()
+    Follow.SyncUses()
 end
 
 function Follow.SetAhead(n)

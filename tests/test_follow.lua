@@ -564,10 +564,10 @@ function T.inAFight_theTargetsWaitForItsEnd()
     Eq(ctx.panel.shown, false)
 end
 
--- A route of the player's own: the guide's buttons go back to its panels
--- (2026-12-07: a Lashtail Raptor button on the way to the priest trainer),
--- and under the arrow again once the guide leads.
-function T.aRouteOfThePlayersOwn_leavesTheGuidesButtonsInItsPanels()
+-- A route of the player's own: no guide button under the arrow, and the
+-- guide's panels out as its arrow is. With its arrow kept on such routes
+-- its panels stay; under the arrow again once the guide leads.
+function T.aRouteOfThePlayersOwn_hasNoGuideButtons_itsPanelsOutWithItsArrow()
     local ctx = Harness.Load()
     ctx.Point(3)
     ctx.Login()
@@ -580,11 +580,18 @@ function T.aRouteOfThePlayersOwn_leavesTheGuidesButtonsInItsPanels()
     ctx.PlayerRoute("Priest Trainer")
     Eq(#ctx.targets, 0, "no guide creature under the arrow to the trainer")
     Eq(#ctx.uses, 0, "nor its things to use")
-    Eq(ctx.panel.shown, true, "its targets panel its own again")
-    Eq(ctx.itemPanel.shown, true, "its items panel too")
+    Eq(ctx.panel.shown, false, "its targets panel out, as its arrow is")
+    Eq(ctx.itemPanel.shown, false, "its items panel too")
+    ctx.ns.Follow.SetOwnArrow(true)
+    Eq(ctx.panel.shown, true, "its arrow kept on their routes: its panels with it")
+    Eq(ctx.itemPanel.shown, true)
+    ctx.ns.Follow.SetOwnArrow(false)
+    Eq(ctx.panel.shown, false, "switched off: out at once")
+    Eq(ctx.itemPanel.shown, false)
     ctx.SetTargets({}, { "Scarlet Warrior", "Lashtail Raptor" })
     ctx.Settle()
     Eq(#ctx.targets, 0, "a new step's list waits too")
+    Eq(ctx.panel.shown, false, "and its panel stays out as RestedXP draws it again")
     ctx.ClearRoute()
     ctx.Settle()
     Eq(#ctx.targets, 2, "the guide leads again: back")
