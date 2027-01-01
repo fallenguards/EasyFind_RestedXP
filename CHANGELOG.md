@@ -4,6 +4,13 @@ All notable changes to EasyFind: RestedXP Extension are documented in this file.
 
 ---
 
+## [1.5.1] - 2027-01-01
+
+### Fixed
+- **Your own route**: on a route you start yourself, RestedXP's Active Targets and Active Items panels are now hidden along with its arrow. They showed the guide's targets over your route. Toggle on "Show it on your own routes" in the settings to keep the arrow and the panels
+
+---
+
 ## [1.5.0] - 2026-12-31
 
 ### Added

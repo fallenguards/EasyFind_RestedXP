@@ -3,7 +3,7 @@
 ## Notes: EasyFind's GPS follows your RestedXP guide waypoint by waypoint, and its guides, steps and quests are found from EasyFind's search bar. Requires EasyFind and RestedXP Guides.
 ## Author: justawower
 ## X-Curse-Project-ID: 1820409
-## Version: 1.5.0
+## Version: 1.5.1
 ## X-EasyFind-News: 1.5.0 Type @rxp items to list the items later steps of your guide need and you do not have enough of
 ## X-EasyFind-News-deDE: 1.5.0 Tippe @rxp items, um die Gegenstände aufzulisten, die spätere Schritte deines Guides brauchen und von denen du nicht genug hast
 ## X-EasyFind-News-esES: 1.5.0 Escribe @rxp items para ver los objetos que piden los próximos pasos de tu guía y de los que no tienes suficientes
